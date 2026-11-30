@@ -1,12 +1,10 @@
 return {
     {
         "mbbill/undotree",
-        keys = { "<leader>u" },
+        keys = {
+            { "<leader>u", "<cmd>UndotreeToggle<cr>", desc = "Toggle undotree" },
+        },
         config = function()
-            local wk = require("which-key")
-            wk.register({
-                u = { "<cmd>UndotreeToggle<cr>", "Toggle undotree" },
-            }, { prefix = "<leader>", mode = "n" })
             vim.cmd([[
 let g:undotree_DiffAutoOpen = 1
 let g:undotree_SetFocusWhenToggle = 1
