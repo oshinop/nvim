@@ -94,12 +94,13 @@ autocmd("BufWritePre", {
 })
 
 autocmd("TermOpen", {
-    callback = function()
+    callback = function(args)
         vim.cmd("setlocal nonumber")
-        -- fix snack dashboard
-        if vim.api.nvim_buf_get_name(0) ~= "" then
-            vim.cmd("startinsert")
-        end
+        vim.schedule(function()
+            if vim.api.nvim_get_current_buf() == args.buf then
+                vim.cmd("startinsert")
+            end
+        end)
     end,
 })
 
