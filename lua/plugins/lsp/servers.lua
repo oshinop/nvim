@@ -63,84 +63,10 @@ return {
         },
         filetypes = { "typescript", "javascript", "javascriptreact", "typescriptreact", "typescript.tsx", "vue" },
     },
-    -- pylsp = {
-    --     {
-    --         settings = {
-    --             pylsp = {
-    --                 plugins = {
-    --                     rope_autoimport = {
-    --                         enabled = false,
-    --                     },
-    --                     ruff = {
-    --                         enabled = true,
-    --                         executable = "ruff",
-    --                     },
-    --                     pylint = {
-    --                         enabled = true,
-    --                         executable = "pylint",
-    --                         args = { "--rcfile=~/.pylintrc" },
-    --                     },
-    --                     mccabe = {
-    --                         enabled = false,
-    --                     },
-    --                     flake8 = {
-    --                         enabled = true,
-    --                     },
-    --                     autopep8 = {
-    --                         enabled = false,
-    --                     },
-    --                     black = {
-    --                         enabled = false,
-    --                     },
-    --                     yapf = {
-    --                         enabled = false,
-    --                     },
-    --                     pycodestyle = {
-    --                         enabled = false,
-    --                     },
-    --                     pydocstyle = {
-    --                         enabled = false,
-    --                     },
-    --                     pyflakes = {
-    --                         enabled = false,
-    --                     },
-    --                 },
-    --             },
-    --         },
-    --     },
-    -- },
     clangd = {
         cmd = { "clangd", "--offset-encoding=utf-16" },
     },
     html = {},
-    -- lspc.tsserver.setup({
-    --     settings = {
-    --         typescript = {
-    --             inlayhints = {
-    --                 includeinlayparameternamehints = "all",
-    --                 includeinlayparameternamehintswhenargumentmatchesname = false,
-    --                 includeinlayfunctionparametertypehints = true,
-    --                 includeinlayvariabletypehints = true,
-    --                 includeinlayvariabletypehintswhentypematchesname = false,
-    --                 includeinlaypropertydeclarationtypehints = true,
-    --                 includeinlayfunctionlikereturntypehints = true,
-    --                 includeinlayenummembervaluehints = true,
-    --             },
-    --         },
-    --         javascript = {
-    --             inlayhints = {
-    --                 includeinlayparameternamehints = "all",
-    --                 includeinlayparameternamehintswhenargumentmatchesname = false,
-    --                 includeinlayfunctionparametertypehints = true,
-    --                 includeinlayvariabletypehints = true,
-    --                 includeinlayvariabletypehintswhentypematchesname = false,
-    --                 includeinlaypropertydeclarationtypehints = true,
-    --                 includeinlayfunctionlikereturntypehints = true,
-    --                 includeinlayenummembervaluehints = true,
-    --             },
-    --         },
-    --     },
-    -- })
     basedpyright = {
         root_markers = {
             "pyrightconfig.json",

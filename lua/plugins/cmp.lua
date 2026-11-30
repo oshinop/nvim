@@ -17,11 +17,9 @@ return {
                     require("luasnip.loaders.from_vscode").lazy_load()
                 end,
             },
-            { "Kaiser-Yang/blink-cmp-avante" },
             { "hrsh7th/cmp-calc" },
             { "moyiz/blink-emoji.nvim" },
             { "MahanRahmati/blink-nerdfont.nvim" },
-            { "onsails/lspkind.nvim" },
         },
 
         version = "1.*",
@@ -31,7 +29,7 @@ return {
         opts = {
             --
             enabled = function()
-                return not vim.tbl_contains({ "markdown", "AvanteInput" }, vim.bo.filetype)
+                return vim.bo.filetype ~= "markdown"
             end,
 
             -- 'default' (recommended) for mappings similar to built-in completions (C-y to accept)
@@ -217,7 +215,7 @@ return {
             -- Default list of enabled providers defined so that you can extend it
             -- elsewhere in your config, without redefining it, due to `opts_extend`
             sources = {
-                default = { "lazydev", "lsp", "path", "snippets", "buffer", "avante", "emoji", "nerdfont", "calc" },
+                default = { "lazydev", "lsp", "path", "snippets", "buffer", "emoji", "nerdfont", "calc" },
                 providers = {
                     lazydev = {
                         name = "LazyDev",
@@ -246,11 +244,6 @@ return {
                                 end,
                             },
                         },
-                    },
-                    avante = {
-                        module = "blink-cmp-avante",
-                        name = "Avante",
-                        opts = {},
                     },
                     nerdfont = {
                         module = "blink-nerdfont",

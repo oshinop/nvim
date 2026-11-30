@@ -44,7 +44,6 @@ return {
         quickfile = { enabled = true },
         scope = { enabled = true },
         scroll = { enabled = true },
-        statuscolumn = { enabled = true },
         words = { enabled = true },
     },
     keys = {
@@ -77,7 +76,6 @@ return {
             end,
             desc = "Notification History",
         },
-        -- { "<leader>e", function() Snacks.explorer() end, desc = "File Explorer" },
         {
             "<leader>ff",
             function()

@@ -2,15 +2,6 @@ return {
     {
         "mfussenegger/nvim-dap",
         dependencies = {
-            -- {
-            --     "ravenxrz/DAPInstall.nvim",
-            --     config = function()
-            --         local dap_install = require("dap-install")
-            --         dap_install.setup({
-            --             installation_path = vim.fn.stdpath("data") .. "/dapinstall/",
-            --         })
-            --     end,
-            -- },
             "theHamsta/nvim-dap-virtual-text",
             "rcarriga/nvim-dap-ui",
             "nvim-neotest/nvim-nio",
@@ -23,21 +14,6 @@ return {
             local wk = require("which-key")
             local api = vim.api
             local fn = vim.fn
-
-            -- wk.register({
-            --     ["<leader>'"] = {
-            --         name = "Debug",
-            --         b = { dap.toggle_breakpoint, "Toggle Breakpoint" },
-            --         c = { dap.continue, "Continue" },
-            --         i = { dap.step_into, "Step Into" },
-            --         f = { dap.step_over, "Step Over" },
-            --         o = { dap.step_out, "Step Out" },
-            --         q = { dap.terminate, "Terminate" },
-            --         e = { dapui.toggle, "Toggle UI" },
-            --         r = { ":Telescope dap configurations<CR>", "Run with configurations" },
-            --         R = { dap.run_last, "Re-run" },
-            --     },
-            -- })
 
             wk.add({
                 { "<leader>'", group = "Debug" },

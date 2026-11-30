@@ -1,6 +1,5 @@
 local opt = vim.opt
 local g = vim.g
-local api = vim.api
 local fn = vim.fn
 local autocmd = vim.api.nvim_create_autocmd
 
@@ -31,18 +30,6 @@ end
 
 if is_wsl then
     g.clipboard = "win32yank"
-    -- g.clipboard = {
-    --     name = "WslClipboard",
-    --     copy = {
-    --         ["+"] = "clip.exe",
-    --         ["*"] = "clip.exe",
-    --     },
-    --     paste = {
-    --         ["+"] = 'powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))',
-    --         ["*"] = 'powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))',
-    --     },
-    --     cache_enabled = 0,
-    -- }
 end
 
 -- Line Number
@@ -116,9 +103,6 @@ opt.smartcase = true
 opt.termguicolors = true
 opt.signcolumn = "yes"
 
--- Copilot
--- g.copilot_no_tab_map = true
-
 -- Diagnostic
 vim.diagnostic.config({
     virtual_text = {
@@ -141,14 +125,8 @@ vim.api.nvim_create_autocmd("FileChangedShellPost", {
     end,
 })
 
-opt.hidden = true
 opt.updatetime = 300
 opt.shortmess:append("c")
-
-function _G.check_back_space()
-    local col = fn.col(".") - 1
-    return col == 0 or fn.getline("."):sub(col, col):match("%s")
-end
 
 opt.undofile = true
 

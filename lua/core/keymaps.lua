@@ -10,16 +10,12 @@ vim.keymap.set({ "n", "v" }, "K", "5k")
 
 -- Add mappings using which-key's wk.add()
 wk.add({
-    -- ESC
-    -- { "kk", "<ESC>", mode = "i", desc = "Escape insert mode" },
-
     -- Move visual up and down
     { "<C-j>",      ":m '>+1<CR>gv=gv",                        mode = "v",                              desc = "Move selection down" },
     { "<C-k>",      ":m '<-2<CR>gv=gv",                        mode = "v",                              desc = "Move selection up" },
 
     -- Faster Navigation
     { "J",          "5j",                                      mode = { "n", "v" },                     desc = "Jump down 5 lines" },
-    { "K",          "5k",                                      mode = { "n", "v" },                     desc = "Jump up 5 lines" },
 
     -- Split
     { "<leader>s",  group = "Split" },
@@ -46,15 +42,8 @@ wk.add({
     { "<",          "<gv",                                     mode = "v",                              desc = "Indent line left" },
     { ">",          ">gv",                                     mode = "v",                              desc = "Indent line right" },
 
-    -- Better terminal navigation
-    -- { "<C-w>", "<C-\\><C-n><C-w><cr>", mode = "t", desc = "Terminal Window" },
-
     -- Toggle wrap mode
     { "<leader>wp", ":ToggleWrapMode<CR>",                     desc = "Toggle Wrap Mode" },
-
-    -- Destroy buffer
-    -- { "<leader>q", ":b#<bar>bd<CR>", desc = "Close buffer" },
-    -- { "<leader>Q", ":b#<bar>bd!<CR>", desc = "Force close buffer" },
 
     -- Yank diagnostic error
     { "<leader>y?", ":lua YankDiagnosticError()<CR>",          desc = "Copy diagnostic error" },
@@ -138,7 +127,6 @@ function YankDiagnosticError()
 end
 
 function _G.set_terminal_keymaps()
-    local term_opts = { buffer = 0 }
     wk.add({
         { "<esc><esc>", [[<C-\><C-n>]],                               mode = "t", desc = "Escape terminal mode" },
         { "<C-h>", "<C-\\><C-N>:lua require'tmux'.move_left()<CR>",   mode = "t", desc = "Move left in terminal" },
