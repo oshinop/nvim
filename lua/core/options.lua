@@ -9,7 +9,25 @@ local sysname = uname.sysname
 
 _G.is_wsl = sysname == "Linux" and uname.release:find("microsoft") ~= nil
 _G.is_mac = sysname == "Darwin"
-_G.is_windows = sysname:find("Windows") ~= nil or is_wsl
+_G.is_windows = sysname:find("Windows") ~= nil or _G.is_wsl
+
+if fn.executable("node") == 0 then
+    local nvm = vim.env.NVM_DIR or (vim.env.HOME .. "/.nvm")
+    local version = "default"
+    for _ = 1, 5 do
+        local bin = nvm .. "/versions/node/" .. version .. "/bin"
+        if vim.uv.fs_stat(bin) then
+            vim.env.PATH = bin .. ":" .. vim.env.PATH
+            break
+        end
+        local alias = io.open(nvm .. "/alias/" .. version)
+        if not alias then
+            break
+        end
+        version = vim.trim(alias:read("*a"))
+        alias:close()
+    end
+end
 
 if is_wsl then
     g.clipboard = "win32yank"
@@ -39,7 +57,7 @@ opt.autoindent = true
 
 -- Fold
 opt.foldcolumn = "1" -- '0' is not bad
-opt.foldlevel = 99 -- Using ufo provider need a large value, feel free to decrease the value
+opt.foldlevel = 99   -- Using ufo provider need a large value, feel free to decrease the value
 opt.foldlevelstart = 99
 opt.foldenable = true
 opt.fillchars = [[eob: ,fold: ,foldopen:,foldsep: ,foldclose:]]
@@ -64,7 +82,7 @@ opt.laststatus = 3
 -- Copy highlight
 autocmd("TextYankPost", {
     callback = function()
-        vim.highlight.on_yank({
+        vim.hl.on_yank({
             timeout = 300,
         })
     end,

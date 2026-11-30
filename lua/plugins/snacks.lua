@@ -123,9 +123,9 @@ return {
         {
             "<leader>cC",
             function()
-                Snacks.bufdelete.others({ force = true })
+                Snacks.bufdelete.other({ force = true })
             end,
-            desc = "Force close current buffer",
+            desc = "Force close other buffers",
         },
     },
 }

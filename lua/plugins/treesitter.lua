@@ -1,50 +1,77 @@
 return {
     {
         "nvim-treesitter/nvim-treesitter",
-        opts = {
-            ensure_installed = {
+        branch = "main",
+        lazy = false,
+        build = ":TSUpdate",
+
+        config = function()
+            local ts = require("nvim-treesitter")
+
+            ts.setup()
+
+            local parsers = {
+                "bash",
+                "c",
+                "c_sharp",
+                "cpp",
+                "css",
+                "diff",
+                "gitcommit",
                 "html",
-                -- "javascript",
+                "javascript",
                 "json",
+                "latex",
                 "lua",
                 "markdown",
+                "markdown_inline",
+                "python",
+                "query",
+                "regex",
+                "rust",
+                "scss",
+                "svelte",
                 "toml",
+                "tsx",
+                "typescript",
+                "vim",
+                "vimdoc",
+                "vue",
                 "yaml",
-            },
-            auto_install = true,
-            sync_install = false,
-            ignore_install = { "" },
-            highlight = {
-                enable = true,
-                disable = { "" },
-                additional_vim_regex_highlighting = true,
-            },
-            indent = { enable = true },
-            autotag = {
-                enable = true,
-                enable_rename = true,
+            }
+
+            -- Async install. No-op for already installed parsers.
+            ts.install(parsers)
+
+            vim.api.nvim_create_autocmd("FileType", {
+                callback = function(args)
+                    if not pcall(vim.treesitter.start, args.buf) then
+                        return
+                    end
+                    local lang = vim.treesitter.language.get_lang(vim.bo[args.buf].filetype)
+                    if lang and vim.treesitter.query.get(lang, "indents") then
+                        vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                    end
+                end,
+            })
+        end,
+    },
+
+    {
+        "windwp/nvim-ts-autotag",
+        lazy = false,
+        dependencies = { "nvim-treesitter/nvim-treesitter" },
+        opts = {
+            opts = {
                 enable_close = true,
+                enable_rename = true,
                 enable_close_on_slash = true,
-                filetypes = { "html", "xml", "vue" },
-            },
-            endwise = {
-                enable = true,
             },
         },
-        config = function(_, opts)
-            require("nvim-treesitter.configs").setup(opts)
-        end,
-        build = function()
-            require("nvim-treesitter.install").update({ with_sync = true })
-        end,
     },
+
     {
         "RRethy/nvim-treesitter-endwise",
-        dependencies = { "nvim-treesitter/nvim-treesitter" },
-    },
-    {
-        "PenguinCaptain/nvim-ts-autotag",
-        branch = "hotfix/issue-145",
         dependencies = { "nvim-treesitter/nvim-treesitter" },
     },
 }

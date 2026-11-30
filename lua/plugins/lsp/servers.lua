@@ -17,12 +17,10 @@ return {
     },
     emmet_language_server = {
         filetypes = { "rust" },
-        settings = {
-            init_options = {
-                includeLanguages = {
-                    rust = "html",
-                    ["*.rs"] = "html",
-                },
+        init_options = {
+            includeLanguages = {
+                rust = "html",
+                ["*.rs"] = "html",
             },
         },
     },
@@ -31,7 +29,8 @@ return {
             plugins = {
                 {
                     name = "@vue/typescript-plugin",
-                    location = "/Users/penguincapt/.nvm/versions/node/v20.9.0/lib/node_modules/@vue/language-server",
+                    location = vim.fn.stdpath("data")
+                        .. "/mason/packages/vue-language-server/node_modules/@vue/language-server",
                     languages = { "vue" },
                 },
             },
@@ -153,9 +152,12 @@ return {
                     diagnosticMode = "workspace",
                 },
             },
-            python = {
-                pythonPath = vim.fn.getcwd() .. "/.venv/bin/python",
-            },
         },
+        before_init = function(_, config)
+            local venv_python = (config.root_dir or vim.fn.getcwd()) .. "/.venv/bin/python"
+            if vim.uv.fs_stat(venv_python) then
+                config.settings.python = { pythonPath = venv_python }
+            end
+        end,
     },
 }

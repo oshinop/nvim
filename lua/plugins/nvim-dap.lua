@@ -14,7 +14,6 @@ return {
             "theHamsta/nvim-dap-virtual-text",
             "rcarriga/nvim-dap-ui",
             "nvim-neotest/nvim-nio",
-            "nvim-telescope/telescope-dap.nvim",
         },
         config = function()
             local dap = require("dap")
@@ -50,7 +49,7 @@ return {
                 { "<leader>'i", dap.step_into, desc = "Step Into" },
                 { "<leader>'o", dap.step_out, desc = "Step Out" },
                 { "<leader>'q", dap.terminate, desc = "Terminate" },
-                { "<leader>'r", ":Telescope dap configurations<CR>", desc = "Run with configurations" },
+                { "<leader>'r", function() dap.continue({ new = true }) end, desc = "Run with configurations" },
             })
 
             api.nvim_set_hl(0, "DapBreakpoint", { ctermbg = 0, fg = "#993939", bg = "#31353f" })
@@ -84,7 +83,7 @@ return {
     {
         "mfussenegger/nvim-dap-python",
         config = function()
-            require("dap-python").setup("~/.virtualenvs/debugpy/bin/python")
+            require("dap-python").setup(vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/bin/python")
         end,
     },
 }

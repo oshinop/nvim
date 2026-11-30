@@ -36,8 +36,16 @@ return {
             "<Tab>",
             mode = { "n" },
             function()
-                require("hover").switch("next")
+                local win = vim.b.hover_preview
+                if win and vim.api.nvim_win_is_valid(win) then
+                    vim.schedule(function()
+                        require("hover").switch("next")
+                    end)
+                    return ""
+                end
+                return "<Tab>"
             end,
+            expr = true,
             desc = "Next Hover",
         },
     },

@@ -1,6 +1,6 @@
 return {
     "mrcjkb/rustaceanvim",
-    version = "^6",
+    version = "^9",
     lazy = false,
     config = function()
         vim.g.rustaceanvim = {
@@ -11,6 +11,7 @@ return {
                 on_attach = function(client, bufnr)
                     local wk = require("which-key")
                     wk.add({
+                        buffer = bufnr,
                         {
                             "<leader>a",
                             function()

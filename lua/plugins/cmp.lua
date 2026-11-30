@@ -50,25 +50,147 @@ return {
                 preset = "super-tab",
                 ["<CR>"] = { "accept", "fallback" },
             },
+            cmdline = (function()
+                -- Hacky stuff to mitigate the badly implemented API
+                local function get_selected_blink_item(cmp)
+                    local items = cmp.get_items and cmp.get_items() or nil
+                    if not items or #items == 0 then
+                        return nil
+                    end
 
-            cmdline = {
-                keymap = {
-                    preset = "inherit",
-                    ["<Tab>"] = { "show_and_insert", "select_next", "fallback" },
-                    ["<S-Tab>"] = { "show", "select_prev", "fallback" },
-                    ["<CR>"] = {
-                        "fallback",
-                        -- function(cmp)
-                        --     -- if cmp.is_menu_visible() then
-                        --     --     cmp.accept_and_enter()
-                        --     -- else
-                        --     vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<CR>", true, false, true), "n", false)
-                        --     -- end
-                        -- end,
-                    },
-                },
-            },
+                    local idx = cmp.get_selected_item_idx and cmp.get_selected_item_idx() or nil
 
+                    -- blink cmdline may preselect item 1; ghost_text itself also falls back
+                    -- to items[selection_idx or 1].
+                    return items[idx or 1]
+                end
+
+                local function get_item_insert_text(item)
+                    if not item then
+                        return nil
+                    end
+
+                    -- Prefer blink's own item -> textEdit conversion when available.
+                    local ok, text_edits = pcall(require, "blink.cmp.lib.text_edits")
+                    if ok then
+                        local edit = text_edits.get_from_item(item)
+                        if edit and edit.newText then
+                            return edit.newText, edit
+                        end
+                    end
+
+                    return item.textEdit and item.textEdit.newText
+                        or item.insertText
+                        or item.label
+                end
+
+                local function has_real_cmdline_ghost_text(cmp)
+                    if vim.fn.getcmdtype() == "" then
+                        return false
+                    end
+
+                    local item = get_selected_blink_item(cmp)
+                    local new_text, edit = get_item_insert_text(item)
+
+                    if not new_text or new_text == "" then
+                        return false
+                    end
+
+                    -- Optional: match blink's snippet handling well enough for command-line use.
+                    if item ~= nil and item.insertTextFormat == vim.lsp.protocol.InsertTextFormat.Snippet then
+                        local ok, snippets_utils = pcall(require, "blink.cmp.sources.snippets.utils")
+                        if ok then
+                            local expanded = snippets_utils.safe_parse(new_text)
+                            if expanded then
+                                new_text = tostring(expanded)
+                            end
+                        end
+                    end
+
+                    local cmdline = vim.fn.getcmdline()
+
+                    local typed_text
+                    if edit and edit.range and edit.range.start and edit.range["end"] then
+                        -- blink's ghost-text code compares the text in the edit range against
+                        -- textEdit.newText, then renders only the remaining suffix.
+                        local start_col = edit.range.start.character
+                        local end_col = edit.range["end"].character
+
+                        -- Lua string indexes are 1-based; LSP/range columns are 0-based.
+                        typed_text = cmdline:sub(start_col + 1, end_col)
+                    else
+                        -- Fallback for items without a usable textEdit.
+                        -- For cmdline this is usually good enough: compare the current token
+                        -- before the cursor with the candidate text.
+                        local cursor_col = vim.fn.getcmdpos() - 1
+                        local before_cursor = cmdline:sub(1, cursor_col)
+                        typed_text = before_cursor:match("(%S+)$") or before_cursor
+                    end
+
+                    local typed_len = math.max(
+                        0,
+                        math.min(vim.fn.strchars(typed_text), vim.fn.strchars(new_text))
+                    )
+
+                    local untyped_text = vim.fn.strcharpart(new_text, typed_len)
+
+                    return untyped_text ~= ""
+                end
+
+                return {
+
+                    keymap = {
+                        preset = "none",
+                        ["<Tab>"] = {
+                            function(cmp)
+                                if cmp.is_menu_visible() then
+                                    if has_real_cmdline_ghost_text(cmp) then
+                                        -- First Tab: materialize the ghost-text / first item.
+                                        return cmp.select_next({ count = 0 })
+                                    else
+                                        return cmp.select_next()
+                                    end
+                                end
+
+                                return cmp.show_and_insert()
+                            end,
+                            "fallback",
+                        },
+
+                        ["<Down>"] = {
+                            function(cmp)
+                                if cmp.is_menu_visible() then
+                                    return cmp.select_next()
+                                end
+
+                                return cmp.show_and_insert()
+                            end,
+                            "fallback",
+                        },
+
+
+                        ["<S-Tab>"] = {
+                            function(cmp)
+                                if cmp.is_menu_visible() then
+                                    return cmp.select_prev()
+                                end
+                                return cmp.show()
+                            end,
+                            "fallback",
+                        },
+                        ["<Up>"] = {
+                            function(cmp)
+                                if cmp.is_menu_visible() then
+                                    return cmp.select_prev()
+                                end
+                                return cmp.show()
+                            end,
+                            "fallback",
+                        },
+
+                    }
+                }
+            end)(),
             appearance = {
                 -- 'mono' (default) for 'Nerd Font Mono' or 'normal' for 'Nerd Font'
                 -- Adjusts spacing to ensure icons are aligned
